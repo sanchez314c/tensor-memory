@@ -1,0 +1,45 @@
+{
+  "config": {
+    "model": "nomic-embed-text",
+    "ollama_url": "http://localhost:11434",
+    "dim": 768,
+    "metric_rank": 16,
+    "metric_lr": 0.01,
+    "curvature_rank": 16,
+    "curvature_strength": 0.1,
+    "curvature_coherence_gate": 0.3,
+    "geodesic_max_hops": 3,
+    "geodesic_beam_width": 5,
+    "compaction_max_tokens": 128000,
+    "compaction_threshold": 0.75,
+    "recency_halflife": 10
+  },
+  "stats": {
+    "memory_count": 0,
+    "query_count": 0,
+    "feedback_count": 0,
+    "metric_training_steps": 0,
+    "metric_avg_loss": 0.0,
+    "lambda_stats": {
+      "anchor_count": 0,
+      "category_count": 0,
+      "projection_rank": 8,
+      "active_projections": 0,
+      "dim": 768
+    },
+    "curvature_active": false,
+    "curvature_coherence": 0.0,
+    "cache_stats": {
+      "hits": 0,
+      "misses": 0
+    },
+    "avg_query_time_ms": 0.0,
+    "ablation": {
+      "metric": true,
+      "curvature": true,
+      "lambda": true,
+      "geodesic": true,
+      "importance": true
+    }
+  }
+}

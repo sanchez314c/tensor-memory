@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TENSO-METRIC Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/chat.css">
+    <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+</head>
+<body>
+
+<div class="toast-container" id="toast-container"></div>
+
+<div class="app-container">
+
+    <!-- ===================== HEADER ===================== -->
+    <header class="glass-panel header">
+        <h1>TENSO-METRIC</h1>
+        <div class="subtitle">Einstein Field Equation-Inspired Memory Retrieval</div>
+        <div class="equation">G<sub>&mu;&nu;</sub> + &Lambda;g<sub>&mu;&nu;</sub> = (8&pi;G/c&sup4;) T<sub>&mu;&nu;</sub></div>
+    </header>
+
+    <!-- ===================== STATUS BAR ===================== -->
+    <div class="status-bar">
+        <div class="status-indicator">
+            <div class="status-dot" id="status-dot"></div>
+            <span id="status-text">Connecting...</span>
+        </div>
+        <div id="status-version">v0.1.0</div>
+    </div>
+
+    <!-- ===================== TAB BAR ===================== -->
+    <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchTab('dashboard')">Dashboard</button>
+        <button class="tab-btn" onclick="switchTab('chat')">Chat</button>
+    </div>
+
+    <!-- ===================== DASHBOARD TAB ===================== -->
+    <div class="tab-content active" id="tab-dashboard">
+
+    <!-- ===================== STATS PANEL ===================== -->
+    <section class="glass-panel">
+        <div class="panel-title">Engine Statistics</div>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="stat-memories">--</div>
+                <div class="stat-label">Memories</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="stat-training">--</div>
+                <div class="stat-label">Training Steps</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="stat-anchors">--</div>
+                <div class="stat-label">Lambda Anchors</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="stat-cache">--</div>
+                <div class="stat-label">Cache Hits</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="stat-curvature">--</div>
+                <div class="stat-label">Curvature Active</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="stat-latency">--</div>
+                <div class="stat-label">Avg Latency</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== ADD MEMORY ===================== -->
+    <section class="glass-panel">
+        <div class="panel-title">Add Memory</div>
+        <div class="add-memory-panel">
+            <div class="input-group">
+                <label for="memory-text">Memory Text</label>
+                <input type="text" id="memory-text" class="input-field"
+                       placeholder="Enter a memory to store in the tensor field...">
+            </div>
+            <div class="input-group">
+                <label for="memory-topic">Topic</label>
+                <input type="text" id="memory-topic" class="input-field"
+                       placeholder="e.g. python" style="width: 140px;">
+            </div>
+            <button class="btn btn-secondary" onclick="addMemory()">Store</button>
+        </div>
+    </section>
+
+    <!-- ===================== QUERY PANEL ===================== -->
+    <section class="glass-panel">
+        <div class="panel-title">Query Pipeline</div>
+        <div class="query-panel">
+            <div class="input-group">
+                <label for="query-text">Query</label>
+                <input type="text" id="query-text" class="input-field"
+                       placeholder="What do you want to retrieve from the tensor field?"
+                       onkeydown="if(event.key==='Enter') runCompare()">
+            </div>
+            <div class="input-group">
+                <label for="context-text">Context (optional)</label>
+                <input type="text" id="context-text" class="input-field"
+                       placeholder="Current conversation context...">
+            </div>
+            <div class="btn-row">
+                <div class="toggle-group">
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="geodesic-toggle" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span class="toggle-label">Geodesic</span>
+                </div>
+                <button class="btn btn-primary" id="btn-query" onclick="runCompare()">Query</button>
+                <button class="btn btn-secondary" id="btn-umap" onclick="loadUMAP()">UMAP</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== COMPARISON BANNER ===================== -->
+    <div class="comparison-banner" id="comparison-banner" style="display: none;">
+        <div class="comparison-stat">
+            <div class="label">Baseline Avg Score</div>
+            <div class="value neutral" id="cmp-baseline-avg">--</div>
+        </div>
+        <div class="comparison-stat">
+            <div class="label">Tensor Avg Score</div>
+            <div class="value neutral" id="cmp-tensor-avg">--</div>
+        </div>
+        <div class="comparison-stat">
+            <div class="label">Improvement</div>
+            <div class="value neutral" id="cmp-improvement">--</div>
+        </div>
+        <div class="comparison-stat">
+            <div class="label">Unique Finds</div>
+            <div class="value neutral" id="cmp-unique">--</div>
+        </div>
+    </div>
+
+    <!-- ===================== RESULTS PANEL ===================== -->
+    <section class="glass-panel" id="results-panel" style="display: none;">
+        <div class="panel-title">Retrieval Results</div>
+        <div class="results-container">
+            <!-- Baseline Column -->
+            <div class="results-column">
+                <div class="column-header">
+                    <span class="column-title baseline">Baseline (Cosine)</span>
+                    <span class="column-avg" id="baseline-avg"></span>
+                </div>
+                <div class="results-scroll" id="baseline-results">
+                    <div class="empty-state">
+                        <div class="icon">&#x2736;</div>
+                        <div class="message">Run a query to compare retrieval methods</div>
+                    </div>
+                </div>
+            </div>
+            <!-- Tensor Column -->
+            <div class="results-column">
+                <div class="column-header">
+                    <span class="column-title tensor">Tenso-Metric</span>
+                    <span class="column-avg" id="tensor-avg"></span>
+                </div>
+                <div class="results-scroll" id="tensor-results">
+                    <div class="empty-state">
+                        <div class="icon">&#x2737;</div>
+                        <div class="message">Physics-informed retrieval results appear here</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Feedback Submit -->
+        <div class="feedback-row" id="feedback-row" style="display: none;">
+            <button class="btn btn-secondary" onclick="submitFeedback()">Submit Feedback</button>
+        </div>
+    </section>
+
+    <!-- ===================== VISUALIZATION PANEL ===================== -->
+    <section class="glass-panel viz-panel">
+        <div class="panel-title">Embedding Space Visualization</div>
+        <div class="viz-controls">
+            <button class="btn btn-secondary" onclick="loadUMAP()">Refresh UMAP</button>
+            <div class="toggle-group">
+                <label class="toggle-switch">
+                    <input type="checkbox" id="show-geodesic-paths" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+                <span class="toggle-label">Show Paths</span>
+            </div>
+        </div>
+        <div id="umap-chart"></div>
+    </section>
+
+    <!-- ===================== RULES PANEL ===================== -->
+    <section class="glass-panel">
+        <div class="panel-title">Lambda Rules (&Lambda; Layer)</div>
+        <div class="rules-panel">
+            <div class="input-group">
+                <label for="rule-text">Rule / Persistent Knowledge</label>
+                <input type="text" id="rule-text" class="input-field"
+                       placeholder="e.g. Always validate user input before database queries"
+                       onkeydown="if(event.key==='Enter') addRule()">
+            </div>
+            <div class="slider-group">
+                <label for="rule-boost">Boost</label>
+                <div class="slider-row">
+                    <input type="range" id="rule-boost" min="0.01" max="0.5" step="0.01" value="0.15">
+                    <span class="slider-value" id="rule-boost-value">0.15</span>
+                </div>
+            </div>
+            <button class="btn btn-secondary" onclick="addRule()">Add Rule</button>
+        </div>
+        <div class="rules-list" id="rules-list"></div>
+    </section>
+
+    </div><!-- /tab-dashboard -->
+
+    <!-- ===================== CHAT TAB ===================== -->
+    <div class="tab-content" id="tab-chat">
+        <div class="chat-container">
+            <div class="chat-main">
+                <div class="chat-messages" id="chat-messages">
+                    <div class="empty-state">
+                        <div class="icon">&#x1F4AC;</div>
+                        <div class="message">Start a conversation. The tensor field remembers everything.</div>
+                    </div>
+                </div>
+                <div class="chat-input-area">
+                    <select id="chat-model" class="input-field" style="width: 160px;">
+                        <option value="">Auto-detect</option>
+                    </select>
+                    <input type="text" id="chat-input" class="input-field"
+                           placeholder="Talk to the tensor field..."
+                           onkeydown="if(event.key==='Enter') sendChat()">
+                    <div class="toggle-group">
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="ab-toggle" onchange="chatState.abMode=this.checked">
+                            <span class="toggle-slider"></span>
+                        </label>
+                        <span class="toggle-label">A/B</span>
+                    </div>
+                    <button class="btn btn-primary" onclick="sendChat()">Send</button>
+                </div>
+            </div>
+            <div class="metrics-sidebar" id="metrics-sidebar">
+                <div class="panel-title">Live Metrics</div>
+                <div class="sparkline-card">
+                    <div class="sparkline-label">Memories</div>
+                    <div class="sparkline-value" id="live-memories">0</div>
+                    <canvas id="spark-memories" width="80" height="24"></canvas>
+                </div>
+                <div class="sparkline-card">
+                    <div class="sparkline-label">Metric Loss</div>
+                    <div class="sparkline-value" id="live-loss">--</div>
+                    <canvas id="spark-loss" width="80" height="24"></canvas>
+                </div>
+                <div class="sparkline-card">
+                    <div class="sparkline-label">Lambda Anchors</div>
+                    <div class="sparkline-value" id="live-anchors">0</div>
+                    <canvas id="spark-anchors" width="80" height="24"></canvas>
+                </div>
+                <div class="sparkline-card">
+                    <div class="sparkline-label">Curvature</div>
+                    <div class="sparkline-value" id="live-curvature">--</div>
+                    <canvas id="spark-curvature" width="80" height="24"></canvas>
+                </div>
+                <div class="sparkline-card">
+                    <div class="sparkline-label">Feedback</div>
+                    <div class="sparkline-value" id="live-feedback">0</div>
+                    <canvas id="spark-feedback" width="80" height="24"></canvas>
+                </div>
+                <div class="sparkline-card">
+                    <div class="sparkline-label">Avg Latency</div>
+                    <div class="sparkline-value" id="live-latency">--</div>
+                    <canvas id="spark-latency" width="80" height="24"></canvas>
+                </div>
+            </div>
+        </div>
+    </div><!-- /tab-chat -->
+
+</div>
+
+<script src="/static/app.js"></script>
+<script src="/static/chat.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "dim": 768,
+  "proj_rank": 8,
+  "proj_col": 0,
+  "anchors": [],
+  "category_biases": {}
+}
