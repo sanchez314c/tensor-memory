@@ -82,3 +82,6 @@ logs/
 # Backup files
 *.backup.*
 PIPELINE_LOG.md
+.env.*
+!.env.example
+node_modules/

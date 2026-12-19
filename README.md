@@ -1,3 +1,6 @@
+> **IN PROGRESS. USE AT YOUR OWN RISK.**
+> This project is unfinished and changes without notice.
+
 # Tenso-Metric
 
 **Einstein Field Equation-inspired memory retrieval for AI agents.**
