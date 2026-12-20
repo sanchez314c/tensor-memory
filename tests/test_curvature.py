@@ -3,10 +3,8 @@ Tests for tensor_memory.curvature — CurvatureLayer context-aware query warping
 """
 
 import numpy as np
-import pytest
 
 from tensor_memory.curvature import CurvatureLayer
-
 
 DIM = 768
 

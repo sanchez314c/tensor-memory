@@ -5,12 +5,11 @@ Shared fixtures for the Tenso-Metric test suite.
 import numpy as np
 import pytest
 
-from tensor_memory.types import Memory
-from tensor_memory.store import VectorStore
-from tensor_memory.metric import MetricLayer
 from tensor_memory.curvature import CurvatureLayer
 from tensor_memory.lambda_layer import LambdaLayer
-
+from tensor_memory.metric import MetricLayer
+from tensor_memory.store import VectorStore
+from tensor_memory.types import Memory
 
 DIM = 768
 

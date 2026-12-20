@@ -13,10 +13,10 @@ import time
 from typing import Any
 from uuid import uuid4
 
-import numpy as np
 from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import BaseModel
 
+from api import sanitize_for_json
 from tensor_memory.auto_tagger import detect_lambda_intent, extract_tags
 from tensor_memory.engine import TensoMetricEngine
 from tensor_memory.llm import OllamaLLM
@@ -118,23 +118,6 @@ def _result_to_item(r) -> RetrievalItem:
         hop=r.hop_number,
         tags=r.memory.tags,
     )
-
-
-def _sanitize_for_json(obj: Any) -> Any:
-    """Recursively convert numpy types to native Python types."""
-    if isinstance(obj, dict):
-        return {k: _sanitize_for_json(v) for k, v in obj.items()}
-    if isinstance(obj, (list, tuple)):
-        return [_sanitize_for_json(item) for item in obj]
-    if isinstance(obj, (np.integer,)):
-        return int(obj)
-    if isinstance(obj, (np.floating,)):
-        return float(obj)
-    if isinstance(obj, np.ndarray):
-        return obj.tolist()
-    if isinstance(obj, np.bool_):
-        return bool(obj)
-    return obj
 
 
 # ---------------------------------------------------------------------------
@@ -278,7 +261,7 @@ async def chat(body: ChatRequest, request: Request):
     history.append({"role": "assistant", "content": response_text})
 
     # 13. Record metrics snapshot
-    stats = _sanitize_for_json(engine.get_stats())
+    stats = sanitize_for_json(engine.get_stats())
     snapshot = {
         "timestamp": time.time(),
         "session_id": session_id,

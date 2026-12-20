@@ -7,7 +7,6 @@ import pytest
 
 from tensor_memory.lambda_layer import LambdaLayer
 
-
 DIM = 768
 
 
@@ -43,7 +42,6 @@ class TestConceptAnchors:
     def test_anchor_boost_far_away(self, random_embedding):
         """Boost far from the anchor center should be near zero."""
         ll = LambdaLayer(dim=DIM)
-        rng = np.random.default_rng(42)
 
         center = random_embedding()
         ll.encode_rule("test rule", center, boost=0.5, radius=0.1)

@@ -2,9 +2,8 @@
 Tests for tensor_memory.auto_tagger — keyword extraction and lambda-intent detection.
 """
 
-import pytest
 
-from tensor_memory.auto_tagger import extract_tags, detect_lambda_intent
+from tensor_memory.auto_tagger import detect_lambda_intent, extract_tags
 
 
 class TestExtractTags:

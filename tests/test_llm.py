@@ -2,8 +2,7 @@
 Tests for tensor_memory.llm — OllamaLLM async chat client with mocked HTTP.
 """
 
-import json
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock
 
 import httpx
 import pytest

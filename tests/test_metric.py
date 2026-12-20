@@ -7,7 +7,6 @@ import pytest
 
 from tensor_memory.metric import MetricLayer
 
-
 DIM = 768
 
 

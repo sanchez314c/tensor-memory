@@ -21,6 +21,7 @@ from fastapi.staticfiles import StaticFiles
 
 from api.chat import chat_router
 from api.routes import router
+from tensor_memory import __version__
 from tensor_memory.engine import TensoMetricEngine
 from tensor_memory.llm import OllamaLLM
 from tensor_memory.types import EngineConfig
@@ -94,7 +95,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="Tenso-Metric",
     description="Retrieval engine inspired by the Einstein Field Equations",
-    version="0.1.0",
+    version=__version__,
     lifespan=lifespan,
 )
 

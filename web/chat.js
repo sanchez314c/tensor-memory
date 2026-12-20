@@ -151,11 +151,10 @@ async function sendChatFeedback(queryText, goodIds, badIds, turnNum) {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-                query: queryText,
+                query_text: queryText,
+                session_id: chatState.sessionId,
                 good_ids: goodIds,
                 bad_ids: badIds,
-                session_id: chatState.sessionId,
-                turn: turnNum,
             }),
         });
 
@@ -435,7 +434,7 @@ async function pollMetrics() {
         var resp = await fetch(API + '/api/metrics/history?limit=50');
         if (!resp.ok) return;
         var data = await resp.json();
-        var history = data.history || data || [];
+        var history = data.snapshots || data.history || data || [];
 
         if (Array.isArray(history) && history.length > 0) {
             chatState.metricsHistory = history;

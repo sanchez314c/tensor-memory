@@ -17,13 +17,11 @@ from __future__ import annotations
 
 import asyncio
 import json
-import os
 import time
 from pathlib import Path
 
 import numpy as np
 from scipy import stats
-
 
 from tensor_memory.engine import TensoMetricEngine
 from tensor_memory.types import EngineConfig
@@ -151,7 +149,7 @@ async def benchmark_1_metric_vs_cosine(
         "t_statistic": float(t_stat),
         "p_value": float(p_value),
         "feedback_rounds": feedback_rounds,
-        "training_losses": [float(l) for l in training_losses[-10:]],
+        "training_losses": [float(loss) for loss in training_losses[-10:]],
     }
 
 
@@ -185,7 +183,7 @@ async def benchmark_2_curvature(
     # Without curvature
     engine.set_ablation(metric=True, curvature=False, lambda_=False, geodesic=False, importance=False)
     no_curv_precisions = []
-    for topic, queries in by_topic.items():
+    for _topic, queries in by_topic.items():
         for q in queries:
             results = await engine.query(q["text"], use_geodesic=False, top_k=k)
             retrieved_ids = [r.memory.id for r in results]

@@ -11,10 +11,11 @@ import hashlib
 import time
 from typing import Any
 
-import numpy as np
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
+from api import sanitize_for_json
+from tensor_memory import __version__
 from tensor_memory.engine import TensoMetricEngine
 
 router = APIRouter()
@@ -353,7 +354,7 @@ async def get_metrics(request: Request):
     engine = _get_engine(request)
     stats = engine.get_stats()
     # Convert any numpy types to native Python for JSON serialization
-    return _sanitize_for_json(stats)
+    return sanitize_for_json(stats)
 
 
 @router.get("/api/health", response_model=HealthResponse)
@@ -362,7 +363,7 @@ async def health_check(request: Request):
     return HealthResponse(
         status="ok",
         memory_count=engine.store.count,
-        version="0.1.0",
+        version=__version__,
     )
 
 
@@ -507,22 +508,3 @@ async def get_umap(request: Request):
     return UmapResponse(points=points, query_point=None)
 
 
-# ---------------------------------------------------------------------------
-# JSON sanitization helper
-# ---------------------------------------------------------------------------
-
-def _sanitize_for_json(obj: Any) -> Any:
-    """Recursively convert numpy types to native Python types."""
-    if isinstance(obj, dict):
-        return {k: _sanitize_for_json(v) for k, v in obj.items()}
-    if isinstance(obj, (list, tuple)):
-        return [_sanitize_for_json(item) for item in obj]
-    if isinstance(obj, (np.integer,)):
-        return int(obj)
-    if isinstance(obj, (np.floating,)):
-        return float(obj)
-    if isinstance(obj, np.ndarray):
-        return obj.tolist()
-    if isinstance(obj, np.bool_):
-        return bool(obj)
-    return obj

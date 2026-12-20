@@ -6,7 +6,7 @@ import time
 
 import numpy as np
 
-from tensor_memory.types import Memory, EngineConfig
+from tensor_memory.types import EngineConfig, Memory
 
 
 class TestMemory:

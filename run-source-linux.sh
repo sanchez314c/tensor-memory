@@ -1,18 +1,24 @@
 #!/bin/bash
 # Tenso-Metric Dev Launcher
-# Usage: ./run-source-linux.sh [serve|bench|demo|test|generate]
+# Usage: ./run-source-linux.sh [serve|bench|demo|test|generate|lint]
 
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
-# Try conda first, then venv, then system Python
+# Try conda first, then venv (create if missing), then system Python
 if command -v conda &>/dev/null && conda env list 2>/dev/null | grep -q "tensor-memory"; then
     source "$(conda info --base)/etc/profile.d/conda.sh"
     conda activate tensor-memory
 elif [ -f "$SCRIPT_DIR/.venv/bin/activate" ]; then
     source "$SCRIPT_DIR/.venv/bin/activate"
+else
+    echo "[TENSO-METRIC] Creating virtual environment..."
+    python3 -m venv "$SCRIPT_DIR/.venv"
+    source "$SCRIPT_DIR/.venv/bin/activate"
+    echo "[TENSO-METRIC] Installing dependencies..."
+    pip install -e ".[dev]"
 fi
 
 MODE="${1:-serve}"

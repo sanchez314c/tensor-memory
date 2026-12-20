@@ -3,11 +3,9 @@ Tests for tensor_memory.store — VectorStore brute-force similarity search.
 """
 
 import numpy as np
-import pytest
 
-from tensor_memory.types import Memory
 from tensor_memory.store import VectorStore
-
+from tensor_memory.types import Memory
 
 DIM = 768
 

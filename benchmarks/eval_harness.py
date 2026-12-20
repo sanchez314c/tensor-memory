@@ -13,7 +13,6 @@ import asyncio
 import json
 import math
 import random
-import sys
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -984,7 +983,7 @@ async def main() -> None:
     # ------------------------------------------------------------------
     # PHASE 3: Training
     # ------------------------------------------------------------------
-    print(f"\n[PHASE 3] Training with 1000 feedback rounds...")
+    print("\n[PHASE 3] Training with 1000 feedback rounds...")
     t0 = time.time()
     losses: list[float] = []
     feedback_count = 0
@@ -1058,7 +1057,7 @@ async def main() -> None:
 
     engine.set_ablation(metric=True, curvature=True, lambda_=True, geodesic=False, importance=True)
 
-    for si, session in enumerate(SESSIONS):
+    for _si, session in enumerate(SESSIONS):
         sess_data: dict = {"topic": session["topic"], "domain": session["domain"], "queries": []}
 
         # With context
@@ -1332,10 +1331,6 @@ async def main() -> None:
 
     # Per-layer contribution
     print("PER-LAYER CONTRIBUTION (Recall@10)")
-    prev_name = "baseline"
-    layer_names = ["metric", "curvature", "lambda", "importance", "full"]
-    config_map = {name: res for name, res in zip([n for n, _ in ABLATION_CONFIGS], [ablation_results[n] for n, _ in ABLATION_CONFIGS])}
-
     for st in stat_tests:
         comp = st["comparison"]
         delta_pct = (st["delta"] / max(ablation_results.get("baseline", cosine_summary).get("recall_10", 0.001), 1e-8)) * 100
@@ -1346,9 +1341,9 @@ async def main() -> None:
     # Lambda bias analysis
     la = full_results["lambda_analysis"]
     print("LAMBDA BIAS ANALYSIS")
-    print(f"  Rule-aligned queries (security, programming):")
+    print("  Rule-aligned queries (security, programming):")
     print(f"    Full pipeline: {la['rule_aligned_full']:.4f}  vs  Cosine: {la['rule_aligned_baseline']:.4f}")
-    print(f"  Non-rule queries (other domains):")
+    print("  Non-rule queries (other domains):")
     print(f"    Full pipeline: {la['non_rule_full']:.4f}  vs  Cosine: {la['non_rule_baseline']:.4f}")
     print()
 
@@ -1357,15 +1352,15 @@ async def main() -> None:
     improved = full_vs_cosine_delta > 0
     print("VERDICT")
     if significant and improved:
-        print(f"  [PASS] The tensor pipeline significantly outperforms vanilla cosine.")
+        print("  [PASS] The tensor pipeline significantly outperforms vanilla cosine.")
     elif improved:
-        print(f"  [MARGINAL] The tensor pipeline outperforms cosine but not at p < 0.05 significance.")
+        print("  [MARGINAL] The tensor pipeline outperforms cosine but not at p < 0.05 significance.")
     else:
-        print(f"  [FAIL] The tensor pipeline does not outperform vanilla cosine.")
+        print("  [FAIL] The tensor pipeline does not outperform vanilla cosine.")
     print(f"  p={p_val_final:.4f}, Recall@10 delta: {full_vs_cosine_delta:+.4f} ({full_vs_cosine_pct:+.1f}%)")
     print()
 
-    print(f"TIMING")
+    print("TIMING")
     print(f"  Phase 1 (seed):    {phase1_time:>6.1f}s")
     print(f"  Phase 2 (lambda):  {phase2_time:>6.1f}s")
     print(f"  Phase 3 (train):   {phase3_time:>6.1f}s")
