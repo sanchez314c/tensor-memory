@@ -85,3 +85,10 @@ PIPELINE_LOG.md
 .env.*
 !.env.example
 node_modules/
+
+# Local archives, state, and secrets
+.env.local
+.env.*.local
+*.db-wal
+*.db-shm
+*.sqlite3-journal
